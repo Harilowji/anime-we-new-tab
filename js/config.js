@@ -8,7 +8,7 @@
    * Change SERVER_HOST / SERVER_PORT to match your local Wallpaper Engine bridge server.
    */
   const SERVER_HOST = '127.0.0.1';
-  const SERVER_PORT = 8765;
+  const SERVER_PORT = 47291;
 
   const CONFIG = Object.freeze({
     SERVER_HOST,
@@ -28,7 +28,7 @@
 
     // Visual fallback & theme defaults
     FALLBACK_IMAGE: 'assets/fallback.jpg',
-    DEFAULT_ACCENT_COLOR: '#7c74ff',
+    DEFAULT_ACCENT_COLOR: '#ffffff',
 
     // Chrome Bookmarks Bar node ID
     BOOKMARKS_BAR_ID: '1',

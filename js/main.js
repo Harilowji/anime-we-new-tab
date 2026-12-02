@@ -16,19 +16,23 @@
       typeof AnimeWE.initWallpaper === 'function' ? AnimeWE.initWallpaper(config) : null
     ].filter(Boolean);
 
-    global.addEventListener(
-      'pagehide',
-      function teardownAll() {
-        for (const cleanup of cleanups) {
-          try {
-            cleanup();
-          } catch {
-            // Ensure remaining cleanups run cleanly
-          }
+    let tornDown = false;
+    function teardownAll() {
+      if (tornDown) {
+        return;
+      }
+      tornDown = true;
+      for (const cleanup of cleanups) {
+        try {
+          cleanup();
+        } catch {
+          // Ensure remaining cleanups run cleanly
         }
-      },
-      { once: true }
-    );
+      }
+    }
+
+    global.addEventListener('pagehide', teardownAll, { once: true });
+    global.addEventListener('beforeunload', teardownAll, { once: true });
   }
 
   if (document.readyState === 'loading') {

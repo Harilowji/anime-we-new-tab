@@ -34,14 +34,25 @@ A minimalist **Dark Anime** Chrome New Tab extension (Manifest V3) built with 10
 4. Click **Load unpacked** and select the `anime-we-new-tab` folder.
 5. Open a new tab (`Ctrl + T`) and click **Keep it** when prompted.
 
-## Configuration
+## Configuration & Local Bridge
 
-Edit [`js/config.js`](js/config.js) to change the Local Server host or port (defaults to `127.0.0.1:8765`):
+This repository includes a zero-dependency Node.js bridge in [`bridge/`](bridge/) that reads your active Wallpaper Engine wallpaper (video, image, or Workshop scene preview), streams media with HTTP Range (`206 Partial Content`), and pushes live changes over WebSocket (`/ws`).
 
-```js
-const SERVER_HOST = '127.0.0.1';
-const SERVER_PORT = 8765;
-```
+### 1. Start the Bridge
+
+- **Command line:**
+  ```powershell
+  node bridge/server.js
+  ```
+- **Windows double-click:** Run [`bridge/start-bridge.bat`](bridge/start-bridge.bat).
+- **Run hidden on Windows startup (optional):**
+  1. Press `Win + R`, type `shell:startup`, and press `Enter`.
+  2. Create a shortcut to [`bridge/start-bridge-hidden.vbs`](bridge/start-bridge-hidden.vbs) inside that folder.
+
+### 2. Customizing Ports & Paths
+
+- **Extension endpoint (`js/config.js`):** Defaults to `127.0.0.1:47291`.
+- **Bridge settings (`bridge/config.json`):** Auto-detects Steam/Wallpaper Engine installations across drives via `libraryfolders.vdf`. If installed in a custom directory, set `"wallpaperEngineConfigPath"` directly in [`bridge/config.json`](bridge/config.json).
 
 ### Expected Local Server Contract
 
@@ -49,11 +60,13 @@ const SERVER_PORT = 8765;
   ```json
   {
     "type": "video",
-    "url": "http://127.0.0.1:8765/media/wallpaper.mp4",
+    "url": "http://127.0.0.1:47291/media/wallpaper?v=1732610000",
+    "title": "Anime Night Sky",
     "accentColor": "#7c74ff"
   }
   ```
-- **WebSocket `/ws`** pushes the same JSON payload whenever the active wallpaper changes.
+- **`GET /media/wallpaper`** streams the active file with `Accept-Ranges: bytes` (`206 Partial Content`).
+- **WebSocket `/ws`** (and SSE `GET /api/events`) pushes updates whenever Wallpaper Engine's `config.json` changes.
 
 ## Related Projects
 

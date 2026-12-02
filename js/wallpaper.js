@@ -24,6 +24,7 @@
     }
 
     let activeMode = 'fallback';
+    let activeTitle = '';
     let currentPayloadKey = '';
     let mediaToken = 0;
     let isWindowBlurred = false;
@@ -35,6 +36,10 @@
     let fetchController = null;
     let activeImageCleanup = null;
     let activeVideoCleanup = null;
+    let sampleCanvas = null;
+    let sampleCtx = null;
+
+    const DEFAULT_ACCENT_RGB = '255, 255, 255';
 
     function setStatus(state, label, tooltip) {
       if (!statusBtn || !statusTextEl) {
@@ -84,6 +89,126 @@
       if (parsed) {
         document.documentElement.style.setProperty('--accent-color', parsed.css);
         document.documentElement.style.setProperty('--accent-rgb', parsed.rgb);
+      } else {
+        document.documentElement.style.setProperty('--accent-color', `rgb(${DEFAULT_ACCENT_RGB})`);
+        document.documentElement.style.setProperty('--accent-rgb', DEFAULT_ACCENT_RGB);
+      }
+    }
+
+    function applyAdaptiveRgbTuple(r, g, b) {
+      const rgb = `${r}, ${g}, ${b}`;
+      document.documentElement.style.setProperty('--accent-rgb', rgb);
+      document.documentElement.style.setProperty('--accent-color', `rgb(${rgb})`);
+    }
+
+    /**
+     * Captures exactly 1 frame onto a 16x16 offscreen canvas (0% ongoing CPU)
+     * and extracts the most prominent vibrant accent color.
+     */
+    function extractAdaptiveAccentFromMedia(mediaEl, fallbackColor) {
+      try {
+        if (!sampleCanvas) {
+          sampleCanvas = document.createElement('canvas');
+          sampleCanvas.width = 16;
+          sampleCanvas.height = 16;
+          sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+        }
+        if (!sampleCtx) {
+          applyAccentColor(fallbackColor);
+          return;
+        }
+
+        const isVideo = mediaEl.tagName === 'VIDEO';
+        if (isVideo && (mediaEl.readyState < 2 || mediaEl.videoWidth === 0)) {
+          return;
+        }
+        if (!isVideo && (!mediaEl.complete || mediaEl.naturalWidth === 0)) {
+          return;
+        }
+
+        sampleCtx.clearRect(0, 0, 16, 16);
+        sampleCtx.drawImage(mediaEl, 0, 0, 16, 16);
+        const pixels = sampleCtx.getImageData(0, 0, 16, 16).data;
+
+        const bucketR = new Float64Array(12);
+        const bucketG = new Float64Array(12);
+        const bucketB = new Float64Array(12);
+        const bucketWeight = new Float64Array(12);
+
+        for (let i = 0; i < pixels.length; i += 4) {
+          const a = pixels[i + 3];
+          if (a < 128) {
+            continue;
+          }
+
+          const r = pixels[i];
+          const g = pixels[i + 1];
+          const b = pixels[i + 2];
+
+          const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (brightness < 45 || brightness > 225) {
+            continue;
+          }
+
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const delta = max - min;
+          const saturation = max === 0 ? 0 : delta / max;
+          if (saturation < 0.25 || delta === 0) {
+            continue;
+          }
+
+          let hue = 0;
+          if (max === r) {
+            hue = ((g - b) / delta) % 6;
+          } else if (max === g) {
+            hue = (b - r) / delta + 2;
+          } else {
+            hue = (r - g) / delta + 4;
+          }
+          if (hue < 0) {
+            hue += 6;
+          }
+          const bucket = Math.min(11, Math.floor(hue * 2));
+          const weight = saturation * saturation;
+
+          bucketR[bucket] += r * weight;
+          bucketG[bucket] += g * weight;
+          bucketB[bucket] += b * weight;
+          bucketWeight[bucket] += weight;
+        }
+
+        let bestBucket = -1;
+        let bestScore = 0;
+        for (let bIdx = 0; bIdx < 12; bIdx += 1) {
+          if (bucketWeight[bIdx] > bestScore) {
+            bestScore = bucketWeight[bIdx];
+            bestBucket = bIdx;
+          }
+        }
+
+        if (bestBucket === -1 || bestScore <= 0) {
+          applyAccentColor(fallbackColor || config.DEFAULT_ACCENT_COLOR);
+          return;
+        }
+
+        let r = bucketR[bestBucket] / bestScore;
+        let g = bucketG[bestBucket] / bestScore;
+        let b = bucketB[bestBucket] / bestScore;
+
+        // Normalize luminance so the extracted color stays crisp on dark smoke glass
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (luma > 0) {
+          const targetLuma = Math.min(205, Math.max(145, luma));
+          const scale = targetLuma / luma;
+          r = Math.min(255, Math.round(r * scale));
+          g = Math.min(255, Math.round(g * scale));
+          b = Math.min(255, Math.round(b * scale));
+        }
+
+        applyAdaptiveRgbTuple(Math.round(r), Math.round(g), Math.round(b));
+      } catch {
+        applyAccentColor(fallbackColor || config.DEFAULT_ACCENT_COLOR);
       }
     }
 
@@ -147,7 +272,13 @@
         );
       } else {
         playVideoSafely();
-        setStatus('live', 'WE Live', 'Connected to Wallpaper Engine Local Server');
+        setStatus(
+          'live',
+          'WE: LIVE',
+          activeTitle
+            ? `Connected to Wallpaper Engine: ${activeTitle}`
+            : 'Connected to Wallpaper Engine Local Bridge'
+        );
       }
     }
 
@@ -188,6 +319,7 @@
     function showFallback(reasonLabel) {
       mediaToken += 1;
       activeMode = 'fallback';
+      activeTitle = '';
       currentPayloadKey = '';
 
       releaseVideoElement();
@@ -197,7 +329,20 @@
         fallbackEl.src = config.FALLBACK_IMAGE;
       }
       fallbackEl.classList.add('is-visible');
-      applyAccentColor(config.DEFAULT_ACCENT_COLOR);
+      if (fallbackEl.complete && fallbackEl.naturalWidth > 0) {
+        extractAdaptiveAccentFromMedia(fallbackEl, config.DEFAULT_ACCENT_COLOR);
+      } else {
+        applyAccentColor(config.DEFAULT_ACCENT_COLOR);
+        fallbackEl.addEventListener(
+          'load',
+          function onFallbackLoad() {
+            if (!destroyed && activeMode === 'fallback') {
+              extractAdaptiveAccentFromMedia(fallbackEl, config.DEFAULT_ACCENT_COLOR);
+            }
+          },
+          { once: true }
+        );
+      }
 
       setStatus(
         'fallback',
@@ -217,7 +362,14 @@
       if (imageEl.dataset.activeSrc === url && imageEl.complete) {
         imageEl.classList.add('is-visible');
         fallbackEl.classList.remove('is-visible');
-        setStatus('live', 'WE Image', 'Displaying static image from Wallpaper Engine');
+        extractAdaptiveAccentFromMedia(imageEl, accentColor);
+        setStatus(
+          'live',
+          'WE: LIVE',
+          activeTitle
+            ? `Connected to Wallpaper Engine: ${activeTitle}`
+            : 'Connected to Wallpaper Engine Local Bridge'
+        );
         return;
       }
 
@@ -228,7 +380,14 @@
         }
         imageEl.classList.add('is-visible');
         fallbackEl.classList.remove('is-visible');
-        setStatus('live', 'WE Image', 'Displaying static image from Wallpaper Engine');
+        extractAdaptiveAccentFromMedia(imageEl, accentColor);
+        setStatus(
+          'live',
+          'WE: LIVE',
+          activeTitle
+            ? `Connected to Wallpaper Engine: ${activeTitle}`
+            : 'Connected to Wallpaper Engine Local Bridge'
+        );
       }
 
       function onError() {
@@ -261,14 +420,29 @@
       if (videoEl.dataset.activeSrc === url && videoEl.readyState >= 2) {
         videoEl.classList.add('is-visible');
         fallbackEl.classList.remove('is-visible');
+        extractAdaptiveAccentFromMedia(videoEl, accentColor);
         syncVideoPlayback();
         return;
+      }
+
+      let colorExtracted = false;
+
+      function onLoadedData() {
+        if (destroyed || token !== mediaToken || colorExtracted) {
+          return;
+        }
+        colorExtracted = true;
+        extractAdaptiveAccentFromMedia(videoEl, accentColor);
       }
 
       function onReady() {
         clearActiveVideoListeners();
         if (destroyed || token !== mediaToken) {
           return;
+        }
+        if (!colorExtracted) {
+          colorExtracted = true;
+          extractAdaptiveAccentFromMedia(videoEl, accentColor);
         }
         videoEl.classList.add('is-visible');
         fallbackEl.classList.remove('is-visible');
@@ -284,10 +458,12 @@
       }
 
       activeVideoCleanup = function cleanupVideo() {
+        videoEl.removeEventListener('loadeddata', onLoadedData);
         videoEl.removeEventListener('canplay', onReady);
         videoEl.removeEventListener('error', onError);
       };
 
+      videoEl.addEventListener('loadeddata', onLoadedData);
       videoEl.addEventListener('canplay', onReady);
       videoEl.addEventListener('error', onError);
       videoEl.dataset.activeSrc = url;
@@ -319,12 +495,15 @@
       const resolvedPreviewUrl = resolveMediaUrl(payload.previewUrl || payload.preview);
       const accentColor =
         typeof payload.accentColor === 'string' ? payload.accentColor : '';
+      const nextTitle =
+        typeof payload.title === 'string' ? payload.title.trim() : '';
 
-      const nextKey = `${type}|${resolvedUrl || ''}|${resolvedVideoUrl || ''}|${accentColor}`;
+      const nextKey = `${type}|${resolvedUrl || ''}|${resolvedVideoUrl || ''}|${accentColor}|${nextTitle}`;
       if (nextKey === currentPayloadKey && activeMode !== 'fallback') {
         return;
       }
       currentPayloadKey = nextKey;
+      activeTitle = nextTitle;
 
       if (type === 'video') {
         if (resolvedUrl) {
@@ -578,6 +757,8 @@
       closeWebSocket();
       releaseVideoElement();
       releaseImageElement();
+      sampleCanvas = null;
+      sampleCtx = null;
 
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       global.removeEventListener('blur', handleWindowBlur);

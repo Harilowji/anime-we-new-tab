@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0c">
+  <style>html, body { background-color: #0a0a0c; margin: 0; }</style>
   <title>New Tab</title>
-  <style>html, body { background-color: #0b0d17; margin: 0; }</style>
   <link rel="stylesheet" href="css/main.css">
   <script defer src="js/config.js"></script>
   <script defer src="js/clock.js"></script>
@@ -14,34 +15,37 @@
   <script defer src="js/main.js"></script>
 </head>
 <body>
-  <!-- Wallpaper Background Layer -->
+  <!-- Full-Screen Wallpaper Background Layer -->
   <div id="wallpaper-layer" class="wallpaper-layer" aria-hidden="true">
     <img
       id="bg-fallback"
       class="bg-media bg-fallback is-visible"
       src="assets/fallback.jpg"
+      crossorigin="anonymous"
       alt=""
       decoding="async"
     >
     <img
       id="bg-image"
       class="bg-media bg-image"
+      crossorigin="anonymous"
       alt=""
       decoding="async"
     >
     <video
       id="bg-video"
       class="bg-media bg-video"
+      crossorigin="anonymous"
       autoplay
       muted
       loop
       playsinline
       preload="metadata"
     ></video>
-    <div class="bg-vignette"></div>
+    <div class="bg-vignette overlay"></div>
   </div>
 
-  <!-- Top Bookmarks Bar -->
+  <!-- Floating Bookmarks Bar -->
   <header class="top-bar" id="top-bar">
     <nav
       id="bookmarks-bar"
@@ -59,7 +63,7 @@
     hidden
   ></div>
 
-  <!-- Center Stage: Clock & Search -->
+  <!-- Center Stage: Minimalist Clock & Search -->
   <main class="center-stage">
     <section class="hero-stack" aria-label="Dashboard">
       <div class="clock-block" aria-live="off">
@@ -97,17 +101,19 @@
     </section>
   </main>
 
-  <!-- Subtle Wallpaper Engine Sync Indicator -->
-  <button
-    id="we-status"
-    class="we-status"
-    type="button"
-    data-state="fallback"
-    title="Wallpaper Engine status: Fallback mode (click to reconnect)"
-    aria-label="Wallpaper Engine connection status"
-  >
-    <span class="we-status-dot" aria-hidden="true"></span>
-    <span id="we-status-text" class="we-status-text">Fallback</span>
-  </button>
+  <!-- Bottom-Right Hover Zone for Discreet Wallpaper Engine Status -->
+  <div class="we-status-zone">
+    <button
+      id="we-status"
+      class="we-status"
+      type="button"
+      data-state="fallback"
+      title="Wallpaper Engine status: Fallback mode (click to reconnect)"
+      aria-label="Wallpaper Engine connection status"
+    >
+      <span class="we-status-dot" aria-hidden="true"></span>
+      <span id="we-status-text" class="we-status-text">Fallback</span>
+    </button>
+  </div>
 </body>
 </html>

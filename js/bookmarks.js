@@ -247,6 +247,42 @@
       positionDropdown(triggerBtn);
     }
 
+    function collectBookmarksBarNodes(nodes, result) {
+      if (!Array.isArray(nodes)) {
+        return;
+      }
+      for (const node of nodes) {
+        if (node.folderType === 'bookmarks-bar') {
+          result.push(node);
+        }
+        if (Array.isArray(node.children)) {
+          collectBookmarksBarNodes(node.children, result);
+        }
+      }
+    }
+
+    function findBookmarksBarChildren(tree, fallbackId) {
+      const typedBars = [];
+      collectBookmarksBarNodes(tree, typedBars);
+
+      if (typedBars.length > 0) {
+        // Chrome 134+ splits account-synced and local bookmarks bars
+        const ordered = typedBars.slice().sort((a, b) => Number(Boolean(b.syncing)) - Number(Boolean(a.syncing)));
+        const merged = [];
+        for (const bar of ordered) {
+          if (Array.isArray(bar.children) && bar.children.length > 0) {
+            merged.push(...bar.children);
+          }
+        }
+        if (merged.length > 0) {
+          return merged;
+        }
+      }
+
+      const fallbackNode = findNodeById(tree, fallbackId);
+      return fallbackNode?.children || [];
+    }
+
     function findNodeById(nodes, id) {
       if (!Array.isArray(nodes)) {
         return null;
@@ -329,8 +365,7 @@
         if (destroyed) {
           return;
         }
-        const barNode = findNodeById(tree, targetFolderId);
-        renderBar(barNode?.children || []);
+        renderBar(findBookmarksBarChildren(tree, targetFolderId));
       } catch {
         if (!destroyed) {
           const errNote = document.createElement('span');

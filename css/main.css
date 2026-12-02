@@ -1,23 +1,24 @@
 :root {
-  --bg-base: #0b0d17;
-  --surface-dark: rgba(11, 13, 23, 0.72);
-  --surface-hover: rgba(18, 22, 40, 0.84);
-  --surface-menu: rgba(13, 16, 30, 0.94);
+  --bg-base: #0a0a0c;
+  --accent-rgb: 255, 255, 255;
+  --accent-color: rgb(var(--accent-rgb));
 
-  --accent-color: #7c74ff;
-  --accent-rgb: 124, 116, 255;
-  --engine-color: #6ea8ff;
+  --surface-smoke: rgba(12, 12, 14, 0.58);
+  --surface-smoke-focus: rgba(12, 12, 14, 0.74);
+  --surface-menu: rgba(12, 12, 14, 0.9);
+  --surface-chip: rgba(255, 255, 255, 0.08);
+  --surface-hover: rgba(255, 255, 255, 0.1);
 
-  --text-primary: #eef1ff;
-  --text-secondary: rgba(214, 220, 255, 0.66);
-  --text-muted: rgba(214, 220, 255, 0.44);
+  --text-pure: #ffffff;
+  --text-primary: #f4f4f5;
+  --text-secondary: rgba(244, 244, 245, 0.74);
+  --text-muted: rgba(244, 244, 245, 0.52);
 
-  --border-subtle: rgba(var(--accent-rgb), 0.22);
-  --border-active: rgba(var(--accent-rgb), 0.62);
-  --glow-soft: 0 0 22px rgba(var(--accent-rgb), 0.24);
-  --glow-focus: 0 0 0 1px rgba(var(--accent-rgb), 0.45), 0 0 28px rgba(var(--accent-rgb), 0.28);
+  --border-dynamic: rgba(var(--accent-rgb), 0.22);
+  --border-dynamic-active: rgba(var(--accent-rgb), 0.72);
+  --glow-dynamic: 0 0 20px rgba(var(--accent-rgb), 0.25);
 
-  --top-bar-height: 44px;
+  --top-bar-height: 40px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -47,26 +48,26 @@ body {
 }
 
 /* ==========================================================================
-   Wallpaper Background Layer (Zero backdrop-filter, GPU-friendly fade)
+   Full-Screen Wallpaper Layer (Zero backdrop-filter, GPU-friendly fade)
    ========================================================================== */
 .wallpaper-layer {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 25%, rgba(62, 58, 140, 0.28), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 80% 80%, rgba(124, 77, 255, 0.16), transparent 65%),
-    linear-gradient(160deg, #0b0d17 0%, #11152b 52%, #181330 100%);
+  background-color: var(--bg-base);
   pointer-events: none;
 }
 
 .bg-media {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   object-fit: cover;
+  object-position: center;
   opacity: 0;
   transition: opacity 0.38s var(--ease-smooth);
   pointer-events: none;
@@ -89,36 +90,48 @@ body {
   z-index: 3;
 }
 
+.overlay,
 .bg-vignette {
   position: absolute;
   inset: 0;
   z-index: 4;
-  background:
-    linear-gradient(180deg, rgba(11, 13, 23, 0.56) 0%, rgba(11, 13, 23, 0.12) 18%, rgba(11, 13, 23, 0.18) 72%, rgba(11, 13, 23, 0.58) 100%),
-    radial-gradient(circle at 50% 48%, rgba(11, 13, 23, 0.28) 0%, rgba(11, 13, 23, 0.08) 45%, rgba(11, 13, 23, 0.45) 100%);
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.48) 100%);
 }
 
 /* ==========================================================================
-   Top Bookmarks Bar
+   Floating Bookmarks Bar (Adaptive Smoke Glass Pill)
    ========================================================================== */
 .top-bar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 10px;
+  left: 16px;
+  right: 16px;
   z-index: 20;
   height: var(--top-bar-height);
   display: flex;
   align-items: center;
-  padding: 0 14px;
-  background-color: rgba(11, 13, 23, 0.68);
-  border-bottom: 1px solid rgba(var(--accent-rgb), 0.16);
+  padding: 0 10px;
+  border-radius: 999px;
+  background-color: var(--surface-smoke);
+  border: 1px solid var(--border-dynamic);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+  transition:
+    border-color 0.6s ease,
+    box-shadow 0.6s ease,
+    background-color 0.25s ease;
+}
+
+.top-bar:hover,
+.top-bar:focus-within {
+  background-color: var(--surface-smoke-focus);
+  border-color: var(--border-dynamic-active);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.44), var(--glow-dynamic);
 }
 
 .bookmarks-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -137,11 +150,11 @@ body {
   gap: 7px;
   height: 28px;
   max-width: 176px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-dark);
-  border: 1px solid rgba(var(--accent-rgb), 0.16);
-  color: var(--text-secondary);
+  padding: 0 11px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 500;
@@ -151,18 +164,16 @@ body {
   transition:
     color 0.16s ease,
     background-color 0.16s ease,
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+    border-color 0.6s ease;
 }
 
 .bookmark-item:hover,
 .bookmark-item:focus-visible,
 .bookmark-item[aria-expanded="true"] {
   outline: none;
-  color: var(--text-primary);
+  color: var(--text-pure);
   background-color: var(--surface-hover);
-  border-color: var(--border-active);
-  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22);
+  border-color: var(--border-dynamic);
 }
 
 .bookmark-icon {
@@ -177,8 +188,7 @@ body {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
-  color: var(--accent-color);
-  opacity: 0.9;
+  color: var(--text-secondary);
 }
 
 .bookmark-chevron {
@@ -191,7 +201,7 @@ body {
 
 .bookmark-item[aria-expanded="true"] .bookmark-chevron {
   transform: rotate(180deg);
-  color: var(--accent-color);
+  color: var(--text-pure);
 }
 
 .bookmark-title {
@@ -203,7 +213,7 @@ body {
 .bookmarks-empty {
   font-size: 12px;
   color: var(--text-muted);
-  padding: 0 6px;
+  padding: 0 8px;
 }
 
 /* ==========================================================================
@@ -220,12 +230,11 @@ body {
   padding: 6px;
   border-radius: var(--radius-md);
   background-color: var(--surface-menu);
-  border: 1px solid var(--border-active);
-  box-shadow:
-    0 14px 38px rgba(4, 6, 14, 0.72),
-    0 0 24px rgba(var(--accent-rgb), 0.2);
+  border: 1px solid var(--border-dynamic);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.58), var(--glow-dynamic);
   scrollbar-width: thin;
   scrollbar-color: rgba(var(--accent-rgb), 0.35) transparent;
+  transition: border-color 0.6s ease, box-shadow 0.6s ease;
 }
 
 .dropdown-layer[hidden] {
@@ -241,7 +250,7 @@ body {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 450;
@@ -257,9 +266,9 @@ body {
 .dropdown-entry:hover,
 .dropdown-entry:focus-visible {
   outline: none;
-  color: var(--text-primary);
-  background-color: rgba(var(--accent-rgb), 0.14);
-  border-color: rgba(var(--accent-rgb), 0.34);
+  color: var(--text-pure);
+  background-color: var(--surface-hover);
+  border-color: var(--border-dynamic);
 }
 
 .dropdown-entry-title {
@@ -273,7 +282,7 @@ body {
 .dropdown-subfolder-children {
   margin: 2px 0 4px 12px;
   padding-left: 8px;
-  border-left: 1px solid rgba(var(--accent-rgb), 0.24);
+  border-left: 1px solid var(--border-dynamic);
 }
 
 .dropdown-subfolder-children[hidden] {
@@ -282,7 +291,7 @@ body {
 
 .dropdown-folder-toggle[aria-expanded="true"] .bookmark-chevron {
   transform: rotate(180deg);
-  color: var(--accent-color);
+  color: var(--text-pure);
 }
 
 .dropdown-empty {
@@ -293,14 +302,14 @@ body {
 }
 
 /* ==========================================================================
-   Center Stage: Clock & Search
+   Center Stage: Crisp Clock & Adaptive Smoke Glass Search Bar
    ========================================================================== */
 .center-stage {
   position: relative;
   z-index: 10;
   width: 100%;
   height: 100%;
-  padding: calc(var(--top-bar-height) + 20px) 20px 56px;
+  padding: calc(var(--top-bar-height) + 28px) 20px 52px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -325,28 +334,29 @@ body {
 
 .clock-time {
   display: block;
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", "SF Mono", "Segoe UI Variable", system-ui, sans-serif;
   font-size: clamp(3.5rem, 8vw, 5.5rem);
   font-weight: 300;
   line-height: 1;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-  text-shadow:
-    0 4px 28px rgba(6, 8, 18, 0.85),
-    0 0 36px rgba(var(--accent-rgb), 0.24);
+  color: var(--text-pure);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
 }
 
 .clock-date {
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", "SF Mono", "Segoe UI Variable", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  text-shadow: 0 2px 12px rgba(6, 8, 18, 0.85);
+  color: var(--text-pure);
+  opacity: 0.9;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
 }
 
 /* ==========================================================================
-   Search Bar (rgba(11, 13, 23, 0.72) + Blue-Violet Accent Glow, NO blur)
+   Search Bar & Monochrome Engine Badge (Adaptive Smoke Glass)
    ========================================================================== */
 .search-box {
   width: 100%;
@@ -356,24 +366,25 @@ body {
   gap: 10px;
   padding: 0 14px 0 10px;
   border-radius: var(--radius-lg);
-  background-color: var(--surface-dark);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 12px 32px rgba(5, 7, 15, 0.45);
+  background-color: var(--surface-smoke);
+  border: 1px solid var(--border-dynamic);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
   transition:
-    border-color 0.2s var(--ease-smooth),
-    box-shadow 0.2s var(--ease-smooth),
-    background-color 0.2s var(--ease-smooth);
+    border-color 0.6s ease,
+    box-shadow 0.6s ease,
+    background-color 0.25s ease;
 }
 
 .search-box:hover {
-  border-color: rgba(var(--accent-rgb), 0.42);
-  box-shadow: 0 12px 32px rgba(5, 7, 15, 0.5), var(--glow-soft);
+  background-color: rgba(12, 12, 14, 0.68);
+  border-color: var(--border-dynamic-active);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), var(--glow-dynamic);
 }
 
 .search-box:focus-within {
-  background-color: rgba(11, 13, 23, 0.84);
-  border-color: var(--border-active);
-  box-shadow: 0 16px 40px rgba(5, 7, 15, 0.6), var(--glow-focus);
+  background-color: var(--surface-smoke-focus);
+  border-color: var(--border-dynamic-active);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), var(--glow-dynamic);
 }
 
 .engine-badge {
@@ -384,8 +395,8 @@ body {
   height: 34px;
   padding: 0 11px;
   border-radius: 10px;
-  border: 1px solid rgba(var(--accent-rgb), 0.28);
-  background-color: rgba(20, 24, 44, 0.88);
+  border: 1px solid var(--border-dynamic);
+  background-color: var(--surface-chip);
   color: var(--text-primary);
   font-family: inherit;
   font-size: 12.5px;
@@ -393,25 +404,28 @@ body {
   letter-spacing: 0.02em;
   cursor: pointer;
   transition:
-    border-color 0.16s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease,
     background-color 0.16s ease,
-    box-shadow 0.16s ease;
+    color 0.16s ease;
 }
 
 .engine-badge:hover,
 .engine-badge:focus-visible {
   outline: none;
-  border-color: var(--engine-color);
-  background-color: rgba(28, 33, 60, 0.94);
-  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.24);
+  color: var(--text-pure);
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-dynamic-active);
+  box-shadow: var(--glow-dynamic);
 }
 
 .engine-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background-color: var(--engine-color);
-  box-shadow: 0 0 8px var(--engine-color);
+  background-color: rgba(var(--accent-rgb), 0.9);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.5);
+  transition: background-color 0.6s ease, box-shadow 0.6s ease;
 }
 
 .search-input {
@@ -421,8 +435,8 @@ body {
   border: none;
   outline: none;
   background: transparent;
-  color: var(--text-primary);
-  caret-color: var(--accent-color);
+  color: var(--text-pure);
+  caret-color: rgb(var(--accent-rgb));
   font-family: inherit;
   font-size: 15.5px;
   font-weight: 400;
@@ -437,90 +451,98 @@ body {
   flex: 0 0 auto;
   padding: 3px 7px;
   border-radius: 6px;
-  border: 1px solid rgba(var(--accent-rgb), 0.24);
-  background-color: rgba(18, 22, 40, 0.72);
-  color: var(--text-muted);
+  border: 1px solid var(--border-dynamic);
+  background-color: var(--surface-chip);
+  color: var(--text-secondary);
   font-family: inherit;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  transition: color 0.16s ease, border-color 0.16s ease;
+  transition:
+    color 0.16s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease;
 }
 
 .search-box:focus-within .tab-hint {
-  color: var(--text-secondary);
-  border-color: rgba(var(--accent-rgb), 0.42);
+  color: var(--text-pure);
+  border-color: var(--border-dynamic-active);
 }
 
 /* ==========================================================================
-   Subtle Wallpaper Engine Status Indicator
+   Bottom-Right Hover Zone for Discreet Status Pill (Hidden by default)
    ========================================================================== */
-.we-status {
+.we-status-zone {
   position: fixed;
-  right: 14px;
-  bottom: 12px;
+  right: 0;
+  bottom: 0;
   z-index: 15;
+  padding: 16px 14px 12px 28px;
+}
+
+.we-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid rgba(var(--accent-rgb), 0.16);
-  background-color: rgba(11, 13, 23, 0.62);
-  color: var(--text-muted);
+  border: 1px solid var(--border-dynamic);
+  background-color: var(--surface-smoke-focus);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  opacity: 0.72;
+  opacity: 0;
   transition:
-    opacity 0.16s ease,
-    color 0.16s ease,
-    border-color 0.16s ease;
+    opacity 0.25s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease;
 }
 
-.we-status:hover,
+.we-status-zone:hover .we-status,
 .we-status:focus-visible {
   outline: none;
-  opacity: 1;
-  color: var(--text-primary);
-  border-color: var(--border-active);
+  opacity: 0.85;
+  border-color: var(--border-dynamic-active);
+  box-shadow: var(--glow-dynamic);
 }
 
 .we-status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: rgba(214, 220, 255, 0.4);
+  background-color: rgba(255, 255, 255, 0.45);
 }
 
 .we-status[data-state="live"] .we-status-dot {
-  background-color: #5ef2b8;
-  box-shadow: 0 0 8px rgba(94, 242, 184, 0.65);
+  background-color: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
 }
 
 .we-status[data-state="paused"] .we-status-dot {
-  background-color: var(--accent-color);
+  background-color: rgba(var(--accent-rgb), 0.78);
 }
 
 .we-status[data-state="connecting"] .we-status-dot {
-  background-color: #ffd166;
+  background-color: #facc15;
 }
 
 .we-status[data-state="fallback"] .we-status-dot {
-  background-color: rgba(180, 188, 235, 0.48);
+  background-color: rgba(255, 255, 255, 0.38);
 }
 
-/* ==========================================================================
-   Reduced Motion Accessibility
-   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .bg-media,
+  .top-bar,
   .bookmark-item,
+  .dropdown-layer,
   .dropdown-entry,
   .search-box,
   .engine-badge,
+  .engine-dot,
+  .tab-hint,
   .we-status {
     transition: none;
   }
