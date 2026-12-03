@@ -149,8 +149,9 @@ function Find-WallpaperEngineInstall {
   }
 
   foreach ($drive in @('C:', 'D:', 'E:')) {
+    if (!(Test-Path "$drive\")) { continue }
     foreach ($sub in @('Steam', 'SteamLibrary', 'Program Files (x86)\Steam', 'Program Files\Steam')) {
-      $p = Join-Path "$drive\" $sub
+      $p = [System.IO.Path]::Combine("$drive\", $sub)
       if (Test-Path $p) { [void]$steamRoots.Add($p) }
     }
   }
