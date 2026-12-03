@@ -1,73 +1,52 @@
-# Anime WE New Tab
+# Anime WE New Tab — Zen Browser Acrylic Edition
 
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-7c74ff?style=flat-square)
-![Vanilla JS](https://img.shields.io/badge/Vanilla-HTML%20%2F%20CSS%20%2F%20JS-5ea8ff?style=flat-square)
-![Wallpaper Engine Sync](https://img.shields.io/badge/Wallpaper%20Engine-Sync-a78bfa?style=flat-square)
+![Windows 11](https://img.shields.io/badge/Windows%2011-Acrylic-e4e4e7?style=flat-square)
+![Zen Browser](https://img.shields.io/badge/Zen%20Browser-Transparent-a1a1aa?style=flat-square)
+![Wallpaper Engine](https://img.shields.io/badge/Wallpaper%20Engine-Zero%20Bridge-52525b?style=flat-square)
 
-A minimalist **Dark Anime** Chrome New Tab extension (Manifest V3) built with 100% Vanilla HTML, CSS, and JavaScript for sub-50ms startup, real-time **Wallpaper Engine** background synchronization, a custom **Bookmarks Bar**, and a keyboard-first **Search** bar.
+![Preview](./preview.png)
 
-![Preview](./assets/preview.png)
+**Anime WE New Tab** has evolved from a Chrome extension + local media bridge into a zero-overhead **Zen Browser + Windows 11 Acrylic** automation toolkit. By passing native Windows Acrylic directly through Zen's transparent UI and `about:newtab` surface, you see your live **Wallpaper Engine** video/3D/scene wallpaper running directly on the desktop — with **zero duplicate video decoding** and minimal GPU/RAM usage.
 
 ## Features
 
-- **Real-Time Wallpaper Engine Sync (`js/wallpaper.js`):**
-  - Fetches the active wallpaper state via `GET /api/current-wallpaper` (`video`, `image`, or `scene` + optional `accentColor`).
-  - Connects via WebSocket (`/ws`) with bounded exponential-backoff reconnection to update backgrounds live without refreshing.
-  - Automatically falls back to `assets/fallback.jpg` when the Local Server is offline, unreachable, or serving a non-video `scene`.
-- **Custom Bookmarks Bar (`js/bookmarks.js`):**
-  - Reads Chrome's Bookmarks Bar (`chrome.bookmarks.getTree()`) and renders crisp site icons via the MV3 `_favicon` API.
-  - Supports folders and nested subfolders with a dark dropdown menu (closes on `Esc` or outside click) and live updates on bookmark changes.
-  - Uses `textContent` exclusively (never `innerHTML`) to prevent XSS.
-- **Keyboard-First Search & Minimalist Clock (`js/search.js`, `js/clock.js`):**
-  - Centered search box auto-focused on tab open; press `Tab` (`Shift+Tab` to reverse) to cycle **Google → YouTube → GitHub → Codeforces**.
-  - Digital clock aligned to minute boundaries so the DOM only updates when the minute changes.
-- **GPU & Startup Performance:**
-  - Inline `#0b0d17` anti-white-flash `<style>` in `<head>`.
-  - Zero `backdrop-filter: blur()` — uses translucent dark surfaces (`rgba(11, 13, 23, 0.72)`) with luminous blue-violet borders.
-  - Automatically calls `video.pause()` / `video.play()` via the Page Visibility API (`visibilitychange`) and `blur`/`focus` events to save GPU/RAM.
+- **Native Windows 11 Acrylic Pass-Through:** Enables Windows Transparency Effects, Mica/Acrylic backdrop flags (`widget.windows.mica.toplevel-backdrop = 2`), and strips opaque Chrome/content backgrounds.
+- **Neutral Smoke Glass UI (`chrome/userChrome.css`, `chrome/userContent.css`):** Subtle neutral dark glass (`rgba(15, 15, 20, 0.30)`) with hairline borders and soft text shadows that adapt cleanly to any bright or dark anime wallpaper.
+- **Smart Wallpaper Engine Playback Sync:** Automatically sets Wallpaper Engine to keep running when Zen Browser is focused or maximized, while keeping fullscreen pause/stop intact so gaming FPS is never impacted.
+- **Idempotent Install & Safe Rollback:** Automatically backs up your existing Zen profile and Wallpaper Engine `config.json` into `backups/` before making any edits.
 
-## Installation (Load Unpacked)
+## Quick Start
 
-1. Clone or download this repository.
-2. Open Chrome and navigate to `chrome://extensions/`.
-3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the `anime-we-new-tab` folder.
-5. Open a new tab (`Ctrl + T`) and click **Keep it** when prompted.
+Run the installer from PowerShell inside the repository folder:
 
-## Configuration & Local Bridge
+```powershell
+.\install.ps1
+```
 
-This repository includes a zero-dependency Node.js bridge in [`bridge/`](bridge/) that reads your active Wallpaper Engine wallpaper (video, image, or Workshop scene preview), streams media with HTTP Range (`206 Partial Content`), and pushes live changes over WebSocket (`/ws`).
+What `install.ps1` does automatically:
+1. Enables **Windows 11 Transparency Effects** in the registry.
+2. Detects **Zen Browser** (or installs `Zen-Team.Zen-Browser` via `winget`).
+3. Backs up your active Zen profile (`user.js`, `chrome/`) and injects the marked Acrylic preferences + CSS.
+4. Backs up Wallpaper Engine `config.json` and updates playback rules safely.
+5. Restarts Wallpaper Engine and launches Zen Browser.
 
-### 1. Start the Bridge
+### Restore / Uninstall
 
-- **Command line:**
-  ```powershell
-  node bridge/server.js
-  ```
-- **Windows double-click:** Run [`bridge/start-bridge.bat`](bridge/start-bridge.bat).
-- **Run hidden on Windows startup (optional):**
-  1. Press `Win + R`, type `shell:startup`, and press `Enter`.
-  2. Create a shortcut to [`bridge/start-bridge-hidden.vbs`](bridge/start-bridge-hidden.vbs) inside that folder.
+To revert all Zen Browser and Wallpaper Engine changes from the latest backup:
 
-### 2. Customizing Ports & Paths
+```powershell
+.\restore.ps1
+```
 
-- **Extension endpoint (`js/config.js`):** Defaults to `127.0.0.1:47291`.
-- **Bridge settings (`bridge/config.json`):** Auto-detects Steam/Wallpaper Engine installations across drives via `libraryfolders.vdf`. If installed in a custom directory, set `"wallpaperEngineConfigPath"` directly in [`bridge/config.json`](bridge/config.json).
+## Recommended Zen Tips
 
-### Expected Local Server Contract
-
-- **`GET /api/current-wallpaper`** returns JSON:
-  ```json
-  {
-    "type": "video",
-    "url": "http://127.0.0.1:47291/media/wallpaper?v=1732610000",
-    "title": "Anime Night Sky",
-    "accentColor": "#7c74ff"
-  }
-  ```
-- **`GET /media/wallpaper`** streams the active file with `Accept-Ranges: bytes` (`206 Partial Content`).
-- **WebSocket `/ws`** (and SSE `GET /api/events`) pushes updates whenever Wallpaper Engine's `config.json` changes.
+- **Compact Mode:** Press `Ctrl + Alt + C` to auto-hide the sidebar and toolbar until hovered for a true full-screen anime view.
+- **Remove Theme Tint:** Right-click the Zen sidebar/workspace background → **Change Theme Colors** → remove any solid/tinted color dots so Acrylic stays pure and clear.
+- **Optional Ecosystem Add-ons:**
+  - [Transparent Zen](https://zen-browser.app/mods) (Zen Mods) for extra per-element transparency polish.
+  - **Zen Internet** add-on to make supported websites transparent over your wallpaper too.
 
 ## Related Projects
 
-- [spotify-wallpaper-engine-sync](https://github.com/Harilowji/spotify-wallpaper-engine-sync) — Companion ecosystem project for Wallpaper Engine synchronization.
+- [spotify-wallpaper-engine-sync](https://github.com/Harilowji/spotify-wallpaper-engine-sync) — Sync Spotify playback with Wallpaper Engine.
+- [antigravity-wallpaper-engine-theme](https://github.com/nimosocute/antigravity-wallpaper-engine-theme) — Neutral Frosted Glass theme & Wallpaper Engine companion.
