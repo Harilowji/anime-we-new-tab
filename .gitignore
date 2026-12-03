@@ -1,8 +1,17 @@
-# Local timestamped config backups
+# Local backups
 backups/
+
+# Heavy media & raw source assets
+assets/*.mp4
+assets/*.webm
+assets/*.mov
+assets/bg.*
+assets/chrome-logo-raw.*
 
 # Logs & OS artifacts
 *.log
 .DS_Store
 Thumbs.db
 desktop.ini
+node_modules/
+__pycache__/

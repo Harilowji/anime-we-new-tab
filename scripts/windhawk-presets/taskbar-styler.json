@@ -1,0 +1,15 @@
+{
+  "_mod": "windows-11-taskbar-styler",
+  "_description": "Windhawk Windows 11 Taskbar Styler preset: Neutral Smoke Floating Glass DockLike theme matching Anime WE New Tab.",
+  "theme": "DockLike",
+  "controlStyles[0].target": "Taskbar.TaskbarFrame#TaskbarFrame",
+  "controlStyles[0].styles[0]": "Background:=<AcrylicBrush TintColor=\"#0C0C10\" TintOpacity=\"0.58\" FallbackColor=\"#0C0C10\" />",
+  "controlStyles[0].styles[1]": "CornerRadius=14",
+  "controlStyles[0].styles[2]": "BorderThickness=1",
+  "controlStyles[0].styles[3]": "BorderBrush:=<SolidColorBrush Color=\"#FFFFFF\" Opacity=\"0.14\" />",
+  "controlStyles[0].styles[4]": "Margin=0,0,0,6",
+  "_notes": {
+    "taskbar-height-and-icon-size": "Install Windhawk mod 'Taskbar height and icon size' -> Taskbar height: 42, Icon size: 24",
+    "taskbar-clock-customization": "Install Windhawk mod 'Taskbar Clock Customization' -> Time format: HH:mm, Date format: ddd dd/MM"
+  }
+}

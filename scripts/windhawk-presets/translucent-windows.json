@@ -1,0 +1,18 @@
+{
+  "_mod": "translucent-windows",
+  "_description": "Windhawk Translucent Windows preset: Neutral Dark Acrylic for Chrome & Windows apps without reducing overall Window Opacity, plus game anti-cheat exclusions.",
+  "type": "acrylic",
+  "AccentBlurBehind": 1,
+  "AccentColor": "6B0C0C10",
+  "ExtendFrame": 1,
+  "OptimizeForBattery": 0,
+  "KeepWindowOpacity": 1,
+  "ProcessExclusionList": [
+    "vgc.exe",
+    "vgtray.exe",
+    "RiotClientServices.exe",
+    "VALORANT-Win64-Shipping.exe",
+    "TslGame.exe",
+    "BEService.exe"
+  ]
+}

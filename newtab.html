@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090b">
+  <style>html, body { background-color: #09090b; margin: 0; overflow: hidden; }</style>
+  <title>New Tab</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-layout="lower-third" data-show-bookmarks="true" data-show-clock="true" data-show-dock="true" data-zen="false">
+  <!-- Full-Screen Dynamic Wallpaper Layer -->
+  <div id="wallpaper-layer" class="wallpaper-layer" aria-hidden="true">
+    <img
+      id="bg-fallback"
+      class="bg-media bg-fallback is-visible"
+      src="assets/fallback.svg"
+      crossorigin="anonymous"
+      alt=""
+      decoding="async"
+    >
+    <img
+      id="bg-image"
+      class="bg-media bg-image"
+      crossorigin="anonymous"
+      alt=""
+      decoding="async"
+    >
+    <video
+      id="bg-video"
+      class="bg-media bg-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      crossorigin="anonymous"
+      preload="auto"
+    ></video>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Floating Glass Bookmarks Capsule with Dynamic Overflow -->
+  <header id="bookmarks-wrap" class="bookmarks-wrap ui-layer" hidden>
+    <nav class="bookmarks-capsule glass-surface" aria-label="Bookmarks Bar">
+      <div id="bookmarks-track" class="bookmarks-track"></div>
+      <button
+        id="bookmarks-overflow-btn"
+        class="bookmark-item bookmark-overflow-btn"
+        type="button"
+        title="More bookmarks"
+        aria-label="More bookmarks"
+        aria-expanded="false"
+        aria-haspopup="menu"
+        hidden
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <circle cx="3" cy="8" r="1.35"/>
+          <circle cx="8" cy="8" r="1.35"/>
+          <circle cx="13" cy="8" r="1.35"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Portal Dropdown Menu for Folders & Overflow -->
+  <div
+    id="bookmark-dropdown-layer"
+    class="dropdown-layer glass-elevated ui-layer"
+    role="menu"
+    aria-label="Bookmark Menu"
+    hidden
+  ></div>
+
+  <!-- Main Stage: Hero Clock, Command Palette Search, Quick Dock -->
+  <main class="stage ui-layer">
+    <section class="hero-stack" aria-label="New Tab Dashboard">
+      <div class="clock-block" aria-live="off">
+        <time id="clock-time" class="clock-time">00:00</time>
+        <div id="clock-date" class="clock-date"></div>
+      </div>
+
+      <form id="search-form" class="search-form glass-elevated glass-accent-focus" role="search" novalidate>
+        <button
+          id="engine-pill"
+          class="engine-pill"
+          type="button"
+          title="Switch search engine (Tab)"
+          aria-label="Current search engine: Google. Press Tab or click to switch."
+        >
+          <span id="engine-icon" class="engine-icon" aria-hidden="true"></span>
+          <span id="engine-label">Google</span>
+        </button>
+
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          autofocus
+          placeholder="Search Google or enter URL..."
+          aria-label="Search query or URL"
+        >
+
+        <div class="search-right">
+          <kbd id="tab-keycap" class="tab-keycap" aria-hidden="true">Tab</kbd>
+          <button
+            id="search-clear"
+            class="search-clear-btn"
+            type="button"
+            title="Clear search"
+            aria-label="Clear search input"
+            hidden
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <nav id="quick-dock" class="quick-dock" aria-label="Quick Dock"></nav>
+    </section>
+  </main>
+
+  <!-- Hidden Bottom-Right Trigger Zone -->
+  <div class="corner-trigger-zone">
+    <button
+      id="customizer-trigger"
+      class="customizer-trigger glass-surface"
+      type="button"
+      title="Customize New Tab"
+      aria-label="Open Customizer Drawer"
+      aria-controls="customizer-drawer"
+      aria-expanded="false"
+    >
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+        <path d="M12 15.25a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Z" stroke="currentColor" stroke-width="1.65"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Slide-over Glass Customizer Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside
+    id="customizer-drawer"
+    class="customizer-drawer glass-elevated"
+    role="dialog"
+    aria-modal="true"
+    aria-label="New Tab Customizer"
+    aria-hidden="true"
+  ></aside>
+</body>
+</html>

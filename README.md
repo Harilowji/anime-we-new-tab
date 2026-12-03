@@ -1,52 +1,52 @@
-# Anime WE New Tab — Zen Browser Acrylic Edition
+# Anime WE New Tab — Full Neutral Frosted Glass Chrome Ecosystem
 
-![Windows 11](https://img.shields.io/badge/Windows%2011-Acrylic-e4e4e7?style=flat-square)
-![Zen Browser](https://img.shields.io/badge/Zen%20Browser-Transparent-a1a1aa?style=flat-square)
-![Wallpaper Engine](https://img.shields.io/badge/Wallpaper%20Engine-Zero%20Bridge-52525b?style=flat-square)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-e4e4e7?style=flat-square)
+![Vanilla JS](https://img.shields.io/badge/Vanilla-ESM%20%2F%20CSS%20%40layer-a1a1aa?style=flat-square)
+![Windhawk Ready](https://img.shields.io/badge/Windhawk-Acrylic%20%2B%20Dock-71717a?style=flat-square)
+![Wallpaper Engine](https://img.shields.io/badge/Wallpaper%20Engine-Live%20Sync-52525b?style=flat-square)
 
-![Preview](./preview.png)
+![Preview](./assets/preview.png)
 
-**Anime WE New Tab** has evolved from a Chrome extension + local media bridge into a zero-overhead **Zen Browser + Windows 11 Acrylic** automation toolkit. By passing native Windows Acrylic directly through Zen's transparent UI and `about:newtab` surface, you see your live **Wallpaper Engine** video/3D/scene wallpaper running directly on the desktop — with **zero duplicate video decoding** and minimal GPU/RAM usage.
-
-## Features
-
-- **Native Windows 11 Acrylic Pass-Through:** Enables Windows Transparency Effects, Mica/Acrylic backdrop flags (`widget.windows.mica.toplevel-backdrop = 2`), and strips opaque Chrome/content backgrounds.
-- **Neutral Smoke Glass UI (`chrome/userChrome.css`, `chrome/userContent.css`):** Subtle neutral dark glass (`rgba(15, 15, 20, 0.30)`) with hairline borders and soft text shadows that adapt cleanly to any bright or dark anime wallpaper.
-- **Smart Wallpaper Engine Playback Sync:** Automatically sets Wallpaper Engine to keep running when Zen Browser is focused or maximized, while keeping fullscreen pause/stop intact so gaming FPS is never impacted.
-- **Idempotent Install & Safe Rollback:** Automatically backs up your existing Zen profile and Wallpaper Engine `config.json` into `backups/` before making any edits.
+A complete **Neutral Frosted Glass** desktop browsing ecosystem for **Google Chrome** + **Windows 11**:
+- **Chrome New Tab Extension (Manifest V3):** Neutral Smoke Glass UI with real-time **Wallpaper Engine** sync, single-shot `16×16` **Adaptive Accent** extraction, **Lower Third** artwork-safe layout, overflow-safe **Bookmarks Capsule**, **Command Search**, **Quick Dock**, **Zen Mode (`H`)**, and strict GPU/RAM pause-on-hide protection.
+- **Zero-Dependency Local Bridge (`bridge/`):** Streams Wallpaper Engine videos (`206 Partial Content` Range requests), images, and Workshop Scene previews (`preview.gif` / `preview.jpg`) with `Access-Control-Allow-Origin: *` and real-time SSE/WebSocket updates.
+- **Windhawk Presets (`scripts/windhawk-presets/`):** Ready-to-import configs for **Translucent Windows** (Acrylic Chrome tab strip + game anti-cheat exclusions) and **Windows 11 Taskbar Styler** (`DockLike` floating glass taskbar).
+- **Liquid Glass Chrome Icon (`scripts/apply-glass-icon.py`):** Converts a dark-background Chrome logo into a multi-size `#F5F7FA` translucent `.ico` via Luminance-to-Alpha and updates pinned Chrome shortcuts.
 
 ## Quick Start
 
-Run the installer from PowerShell inside the repository folder:
+### 1. Load the Chrome Extension
+1. Open Chrome and go to `chrome://extensions/`.
+2. Enable **Developer mode** (top-right).
+3. Click **Load unpacked** and select this repository folder.
+4. *(Recommended for clean full-screen)*: Press `Ctrl + Shift + B` to hide Chrome's duplicate bookmarks bar and disable `chrome://flags/#ntp-footer`.
 
+### 2. Configure Windows, Wallpaper Engine & Auto-Start Bridge
+Run in PowerShell:
 ```powershell
-.\install.ps1
+.\scripts\setup-windows.ps1 -AutoStartBridge
+```
+Optional flags:
+- `-CleanTaskbar`: Hides Taskbar Search box, Task View, and Widgets.
+- Rollback anytime with `.\scripts\restore-windows.ps1`.
+
+To test the Local Bridge manually with console logs:
+```powershell
+node bridge/server.js
 ```
 
-What `install.ps1` does automatically:
-1. Enables **Windows 11 Transparency Effects** in the registry.
-2. Detects **Zen Browser** (or installs `Zen-Team.Zen-Browser` via `winget`).
-3. Backs up your active Zen profile (`user.js`, `chrome/`) and injects the marked Acrylic preferences + CSS.
-4. Backs up Wallpaper Engine `config.json` and updates playback rules safely.
-5. Restarts Wallpaper Engine and launches Zen Browser.
+### 3. Import Windhawk Presets
+Open **Windhawk** and import the JSON settings from [`scripts/windhawk-presets/`](scripts/windhawk-presets/):
+- [`translucent-windows.json`](scripts/windhawk-presets/translucent-windows.json) → **Translucent Windows** mod (Acrylic mode + anti-cheat exclusions for Valorant/PUBG/BattlEye).
+- [`taskbar-styler.json`](scripts/windhawk-presets/taskbar-styler.json) → **Windows 11 Taskbar Styler** mod (`DockLike` floating glass dock; pair with *Taskbar height and icon size* `42` / `24` and *Taskbar Clock Customization* `HH:mm` / `ddd dd/MM`).
 
-### Restore / Uninstall
-
-To revert all Zen Browser and Wallpaper Engine changes from the latest backup:
-
+### 4. Apply Liquid Glass Chrome Icon (Optional)
+Place your raw dark-background logo at `assets/chrome-logo-raw.png` (or `.jpg`) and run:
 ```powershell
-.\restore.ps1
+.\scripts\apply-glass-icon.ps1
 ```
-
-## Recommended Zen Tips
-
-- **Compact Mode:** Press `Ctrl + Alt + C` to auto-hide the sidebar and toolbar until hovered for a true full-screen anime view.
-- **Remove Theme Tint:** Right-click the Zen sidebar/workspace background → **Change Theme Colors** → remove any solid/tinted color dots so Acrylic stays pure and clear.
-- **Optional Ecosystem Add-ons:**
-  - [Transparent Zen](https://zen-browser.app/mods) (Zen Mods) for extra per-element transparency polish.
-  - **Zen Internet** add-on to make supported websites transparent over your wallpaper too.
 
 ## Related Projects
 
 - [spotify-wallpaper-engine-sync](https://github.com/Harilowji/spotify-wallpaper-engine-sync) — Sync Spotify playback with Wallpaper Engine.
-- [antigravity-wallpaper-engine-theme](https://github.com/nimosocute/antigravity-wallpaper-engine-theme) — Neutral Frosted Glass theme & Wallpaper Engine companion.
+- [antigravity-wallpaper-engine-theme](https://github.com/nimosocute/antigravity-wallpaper-engine-theme) — Neutral Frosted Glass design language & Wallpaper Engine companion.
