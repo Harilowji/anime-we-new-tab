@@ -1,0 +1,9 @@
+{
+  "theme": "",
+  "controlStyles[0].target": "Taskbar.TaskbarFrame#TaskbarFrame",
+  "controlStyles[0].styles[0]": "Background:=Transparent",
+  "controlStyles[1].target": "Rectangle#BackgroundFill",
+  "controlStyles[1].styles[0]": "Fill:=Transparent",
+  "controlStyles[2].target": "Rectangle#BackgroundStroke",
+  "controlStyles[2].styles[0]": "Fill:=Transparent"
+}

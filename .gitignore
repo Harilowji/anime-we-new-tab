@@ -1,12 +1,13 @@
-# Local backups
+# Local backups & registry exports
 backups/
+*.reg
 
 # Heavy media & raw source assets
 assets/*.mp4
 assets/*.webm
 assets/*.mov
 assets/bg.*
-assets/chrome-logo-raw.*
+assets/*-raw.*
 
 # Logs & OS artifacts
 *.log
