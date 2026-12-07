@@ -346,13 +346,66 @@ function resolveCurrentWallpaper(weConfigPath, bridgeCfg) {
   };
 }
 
-function getCorsHeaders() {
-  return {
-    'Access-Control-Allow-Origin': '*',
+function isAllowedOrigin(origin) {
+  if (typeof origin !== 'string' || !origin.trim()) {
+    return false;
+  }
+  return (
+    /^chrome-extension:\/\/[a-z0-9_-]+$/i.test(origin) ||
+    /^moz-extension:\/\/[a-z0-9-]+$/i.test(origin) ||
+    /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(origin)
+  );
+}
+
+function getCorsHeaders(req) {
+  const origin = req?.headers?.origin;
+  const headers = {
     'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'Access-Control-Allow-Headers': 'Range, Content-Type',
-    'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length'
+    'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length',
+    'Vary': 'Origin'
   };
+  if (isAllowedOrigin(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+function parseByteRange(rangeHeader, fileSize) {
+  if (typeof rangeHeader !== 'string' || !rangeHeader.trim()) {
+    return null;
+  }
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+  if (!match || (match[1] === '' && match[2] === '')) {
+    return { valid: false };
+  }
+
+  let start;
+  let end;
+
+  if (match[1] === '') {
+    const suffixLen = Number(match[2]);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
+      return { valid: false };
+    }
+    start = Math.max(0, fileSize - suffixLen);
+    end = fileSize - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? fileSize - 1 : Math.min(fileSize - 1, Number(match[2]));
+  }
+
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(end) ||
+    start < 0 ||
+    start >= fileSize ||
+    end < start
+  ) {
+    return { valid: false };
+  }
+
+  return { valid: true, start, end };
 }
 
 function sendJson(req, res, statusCode, body) {
@@ -392,8 +445,8 @@ async function streamMediaWithRange(req, res, filePath) {
   const rangeHeader = req.headers.range;
 
   if (rangeHeader) {
-    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
-    if (!match || (match[1] === '' && match[2] === '')) {
+    const parsedRange = parseByteRange(rangeHeader, fileSize);
+    if (!parsedRange || !parsedRange.valid) {
       res.writeHead(416, {
         ...corsHeaders,
         'Content-Range': `bytes */${fileSize}`
@@ -402,38 +455,7 @@ async function streamMediaWithRange(req, res, filePath) {
       return;
     }
 
-    let start;
-    let end;
-
-    if (match[1] === '') {
-      // Suffix byte range: bytes=-N
-      const suffixLen = Number(match[2]);
-      if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
-        res.writeHead(416, { ...corsHeaders, 'Content-Range': `bytes */${fileSize}` });
-        res.end();
-        return;
-      }
-      start = Math.max(0, fileSize - suffixLen);
-      end = fileSize - 1;
-    } else {
-      start = Number(match[1]);
-      end = match[2] === '' ? fileSize - 1 : Math.min(fileSize - 1, Number(match[2]));
-    }
-
-    if (
-      !Number.isFinite(start) ||
-      !Number.isFinite(end) ||
-      start < 0 ||
-      start >= fileSize ||
-      end < start
-    ) {
-      res.writeHead(416, {
-        ...corsHeaders,
-        'Content-Range': `bytes */${fileSize}`
-      });
-      res.end();
-      return;
-    }
+    const { start, end } = parsedRange;
 
     const chunkSize = end - start + 1;
     res.writeHead(206, {
@@ -623,6 +645,11 @@ function startBridge() {
 
   server.on('upgrade', (req, socket) => {
     const reqPath = (req.url || '/').split('?')[0];
+    const origin = req.headers.origin;
+    if (origin && !isAllowedOrigin(origin)) {
+      socket.destroy();
+      return;
+    }
     const key = req.headers['sec-websocket-key'];
     if (reqPath !== '/ws' || typeof key !== 'string') {
       socket.destroy();
@@ -708,4 +735,16 @@ function startBridge() {
   process.on('SIGTERM', shutdown);
 }
 
-startBridge();
+if (require.main === module) {
+  startBridge();
+}
+
+module.exports = {
+  isAllowedOrigin,
+  getCorsHeaders,
+  parseByteRange,
+  parseWeSchemeColor,
+  readJsonSafe,
+  extractSelectedWallpapersMap,
+  encodeWsFrame
+};

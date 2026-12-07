@@ -9,11 +9,11 @@
 ![Windhawk Stack](https://img.shields.io/badge/Windhawk-100%25%20Transparent%20%2B%20Acrylic-71717a?style=flat-square)
 ![Wallpaper Engine](https://img.shields.io/badge/Wallpaper%20Engine-Live%20Sync-52525b?style=flat-square)
 
-![Preview](./assets/preview.png)
+![Fallback Preview](./assets/fallback.jpg)
 
 A complete **Full Stack Transparency** desktop browsing setup for **Google Chrome** + **Windows 11**:
 - **Chrome New Tab Extension (Manifest V3):** Neutral Frosted Glass UI synchronized in real time with **Wallpaper Engine**, single-shot `16×16` **Adaptive Accent** extraction, **Lower Third** artwork-safe layout, overflow-safe **Bookmarks Capsule**, **Command Search**, **Quick Dock**, **Zen Mode (`H`)**, and strict GPU/RAM pause-on-hide protection.
-- **Zero-Dependency Local Bridge (`bridge/`):** Streams Wallpaper Engine videos (`206 Partial Content` Range requests), images, and Workshop Scene previews with `Access-Control-Allow-Origin: *` and live SSE/WebSocket updates.
+- **Zero-Dependency Local Bridge (`bridge/`):** Streams Wallpaper Engine videos (`206 Partial Content` Range requests), images, and Workshop Scene previews with origin-restricted CORS (`chrome-extension://` / `localhost`) and live SSE/WebSocket updates.
 - **100% Transparent Taskbar + Chrome Acrylic Titlebar + Translucent Windows (`scripts/windhawk-presets/`):** Automated Windhawk stack with registry backup/restore and game anti-cheat exclusions.
 
 ## Full Stack Transparency Setup

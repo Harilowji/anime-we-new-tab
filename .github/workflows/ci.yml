@@ -1,0 +1,29 @@
+name: Anime WE New Tab CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate Manifest V3
+        run: |
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+            if (m.manifest_version !== 3) throw new Error('Expected MV3');
+          "
+      - name: Syntax Check
+        run: |
+          node --check bridge/server.js
+          for f in js/*.js; do node --check "$f"; done
+      - name: Run Bridge Tests
+        run: node --test tests/bridge.test.mjs
