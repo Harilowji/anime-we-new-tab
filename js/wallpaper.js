@@ -432,7 +432,7 @@ export function initWallpaper({ onStatusChange } = {}) {
   }
 
   function scheduleBackoffFetch() {
-    if (destroyed || retryTimer !== null) {
+    if (destroyed || document.hidden || retryTimer !== null) {
       return;
     }
     const idx = Math.min(retryAttempt, BACKOFF_DELAYS_MS.length - 1);
@@ -522,7 +522,7 @@ export function initWallpaper({ onStatusChange } = {}) {
       applyBridgePayload(data);
       openRealtimeChannel(port);
     } catch {
-      if (destroyed) {
+      if (destroyed || (controller.signal.aborted && document.hidden)) {
         return;
       }
       bridgeState = 'offline';
@@ -542,12 +542,18 @@ export function initWallpaper({ onStatusChange } = {}) {
   function handleVisibilityChange() {
     if (document.hidden) {
       pauseVideoSafely();
+      clearRetryTimer();
+      closeRealtimeChannel();
+      if (fetchController) {
+        fetchController.abort();
+        fetchController = null;
+      }
     } else {
       if (document.hasFocus()) {
         isWindowBlurred = false;
       }
       syncVideoPlayback();
-      if (bridgeState === 'offline' && retryTimer === null) {
+      if (!sseSource && !fetchController && retryTimer === null) {
         connectBridge();
       }
     }

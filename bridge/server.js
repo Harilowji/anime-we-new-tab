@@ -551,14 +551,14 @@ function startBridge() {
     const wsFrame = encodeWsFrame(0x1, Buffer.from(json, 'utf8'));
     for (const socket of wsClients) {
       if (!socket.destroyed && socket.writable) {
-        socket.write(wsFrame);
+        try { socket.write(wsFrame); } catch { wsClients.delete(socket); }
       }
     }
 
     const sseFrame = `event: wallpaper\ndata: ${json}\n\n`;
     for (const res of sseClients) {
       if (!res.destroyed && res.writable) {
-        res.write(sseFrame);
+        try { res.write(sseFrame); } catch { sseClients.delete(res); }
       }
     }
   }
@@ -597,6 +597,9 @@ function startBridge() {
           refreshTimer = null;
           refreshState(2);
         }, 300);
+      });
+      dirWatcher.on('error', (err) => {
+        console.warn('[Bridge] Watcher error:', err.message);
       });
     } catch (err) {
       console.warn('[Bridge] Unable to watch Wallpaper Engine folder:', err.message);
@@ -691,19 +694,19 @@ function startBridge() {
     const pingFrame = encodeWsFrame(0x9, Buffer.alloc(0));
     for (const socket of wsClients) {
       if (!socket.destroyed && socket.writable) {
-        socket.write(pingFrame);
+        try { socket.write(pingFrame); } catch { wsClients.delete(socket); }
       }
     }
     for (const res of sseClients) {
       if (!res.destroyed && res.writable) {
-        res.write(': keepalive\n\n');
+        try { res.write(': keepalive\n\n'); } catch { sseClients.delete(res); }
       }
     }
   }, 30000);
 
   server.on('error', (err) => {
     console.error(`[Bridge] Server error (${err.code || err.message})`);
-    process.exitCode = 1;
+    shutdown(1);
   });
 
   server.listen(bridgeCfg.port, bridgeCfg.host, () => {
@@ -714,13 +717,20 @@ function startBridge() {
     );
   });
 
-  function shutdown() {
+  let shuttingDown = false;
+  function shutdown(exitCode = 0) {
+    if (shuttingDown) {
+      return;
+    }
+    shuttingDown = true;
     clearInterval(keepAliveTimer);
     if (refreshTimer) {
       clearTimeout(refreshTimer);
+      refreshTimer = null;
     }
     if (dirWatcher) {
-      dirWatcher.close();
+      try { dirWatcher.close(); } catch {}
+      dirWatcher = null;
     }
     for (const socket of wsClients) {
       socket.destroy();
@@ -728,11 +738,16 @@ function startBridge() {
     for (const res of sseClients) {
       res.end();
     }
-    server.close(() => process.exit(0));
+    try {
+      server.close(() => process.exit(exitCode));
+    } catch {
+      process.exit(exitCode);
+    }
+    setTimeout(() => process.exit(exitCode), 500).unref();
   }
 
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', () => shutdown(0));
+  process.on('SIGTERM', () => shutdown(0));
 }
 
 if (require.main === module) {

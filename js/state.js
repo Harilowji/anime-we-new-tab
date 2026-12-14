@@ -165,3 +165,15 @@ export function subscribe(listener) {
 }
 
 applyStateToDom(state);
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    try {
+      const prevState = state;
+      state = sanitizeSettings(JSON.parse(e.newValue));
+      applyStateToDom(state);
+      notify(prevState);
+    } catch {}
+  });
+}

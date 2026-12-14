@@ -42,6 +42,7 @@ export async function saveLocalMedia(file) {
       tx.objectStore(STORE_NAME).put(record, RECORD_KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error || new Error('Save failed'));
+      tx.onabort = () => reject(tx.error || new Error('Save aborted'));
     });
     return record;
   } finally {
@@ -58,6 +59,7 @@ export async function loadLocalMedia() {
         const req = tx.objectStore(STORE_NAME).get(RECORD_KEY);
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => resolve(null);
+        tx.onabort = () => resolve(null);
       });
     } finally {
       db.close();
@@ -76,6 +78,7 @@ export async function clearLocalMedia() {
         tx.objectStore(STORE_NAME).delete(RECORD_KEY);
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
+        tx.onabort = () => resolve();
       });
     } finally {
       db.close();
